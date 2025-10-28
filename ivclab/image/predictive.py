@@ -23,14 +23,13 @@ def single_pixel_predictor(image):
     # Create residual image
     residual_image = np.zeros_like(image)
 
-    channel = image.shape[2] if image.ndim == 3 else 1
-    for c in range(channel):
-        img_channel = image[:, :, c] if channel > 1 else image
-        prediction = img_channel[:, :-1] * a1
-        image_channel = img_channel[:, 1:]
-        residual_image = image_channel - prediction
+    # YOUR CODE STARTS HERE
+
+
+    # YOUR CODE ENDS HERE
 
     residual_image = np.round(np.clip(residual_image, -255, 255))
+
     return residual_image
 
 def _predict_from_neighbors(original, coefficients):
@@ -57,35 +56,28 @@ def _predict_from_neighbors(original, coefficients):
     returns 
         residual_error: np.array of shape [H, W, C]
     """
-    if original.ndim == 2:
-        original = original[:, :, np.newaxis]  # Convert to [H, W, 1]
     H, W, C = original.shape
 
     reconstruction = np.zeros_like(original)
     reconstruction[0,:,:] = original[0,:,:]
     reconstruction[:,0,:] = original[:,0,:]
 
-    residual_error = np.zeros_like(reconstruction)
+    residual_error = np.copy(reconstruction)
 
-    for i in range(1, H):
-        for j in range(1, W):
-            for c in range(C):
-                left = reconstruction[i, j - 1, c]
-                top = reconstruction[i - 1, j, c]
-                top_left = reconstruction[i - 1, j - 1, c]
+    # YOUR CODE STARTS HERE
+    
 
-                prediction = (
-                    coefficients[0] * left +
-                    coefficients[1] * top_left +
-                    coefficients[2] * top
-                )
 
-                actual = original[i, j, c]
-                error = np.round(actual - prediction)
 
-                residual_error[i, j, c] = error
-                reconstruction[i, j, c] = prediction + error  # Used in next steps
-    return residual_error.squeeze()  # Return shape [H, W, C] or [H, W] if C==1
+
+
+
+
+
+
+    # YOUR CODE STARTS HERE
+
+    return residual_error
 
 def three_pixels_predictor(image, subsample_color_channels=False):
     """
@@ -110,21 +102,25 @@ def three_pixels_predictor(image, subsample_color_channels=False):
     coefficients_Y = [7/8, -4/8, 5/8]
     coefficients_CbCr = [3/8, -2/8, 7/8]
 
-    ycbcr_image = rgb2ycbcr(image)
-    Y = ycbcr_image[:, :, 0:1]
-    CbCr = ycbcr_image[:, :, 1:3]
+    # YOUR CODE STARTS HERE
+    
 
-    # Predict Y channel
-    residual_image_Y = _predict_from_neighbors(Y, coefficients_Y)
 
-    # Subsample and predict CbCr
-    if subsample_color_channels:
-        Cb = decimate(decimate(CbCr[:, :, 0], 2, axis=0), 2, axis=1)
-        Cr = decimate(decimate(CbCr[:, :, 1], 2, axis=0), 2, axis=1)
-        CbCr_sub = np.stack([Cb, Cr], axis=-1)
-        residual_image_CbCr = _predict_from_neighbors(CbCr_sub, coefficients_CbCr)
-    else:
-        residual_image_CbCr = _predict_from_neighbors(CbCr, coefficients_CbCr)
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    # YOUR CODE ENDS HERE
 
     residual_image_Y = np.round(np.clip(residual_image_Y, -255, 255)).astype(np.int32)
     residual_image_CbCr = np.round(np.clip(residual_image_CbCr, -255, 255)).astype(np.int32)
